@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Time Challenge: Level 8 (Pro)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Open+Sans:wght@400;600&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #5f27cd; /* Deep Purple */
+    --secondary: #1dd1a1; /* Bright Teal */
+    --accent: #ff6b6b; /* Soft Red */
+    --bg: #c8d6e5;
+    --card-bg: #ffffff;
+    --text: #222f3e;
+    --btn-gray: #c8d6e5;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Open Sans", sans-serif;
+    background: var(--bg);
+    margin: 0; padding: 0; color: var(--text);
+    /* Prevent pull-to-refresh on mobile */
+    overscroll-behavior: none;
+  }
+
+  header {
+    background: var(--primary); color: #fff; padding: 15px; text-align: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  header h1 {
+    margin: 0; font-size: 1.8em; font-family: "Comic Neue", cursive; letter-spacing: 1px;
+  }
+
+  .container {
+    max-width: 600px; margin: 20px auto; 
+    background: var(--card-bg); border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+    overflow: hidden; padding: 25px;
+    min-height: 80vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* Screens */
+  .screen { display: none; animation: fadeIn 0.4s ease-in-out; width: 100%; }
+  .active { display: block; }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Intro Form Alignment */
+  .intro-content {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; height: 100%;
+  }
+
+  h2 { font-family: "Comic Neue", cursive; color: var(--primary); font-size: 1.8em; margin: 0 0 15px 0; }
+  p.instruction { font-size: 1.1em; line-height: 1.5; color: #576574; margin-bottom: 25px; max-width: 90%; }
+  
+  .form-group {
+    width: 100%; max-width: 320px;
+    display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;
+  }
+  
+  input, select {
+    padding: 14px 20px; width: 100%;
+    border: 2px solid #dfe6e9; border-radius: 12px; 
+    font-size: 1.1em; outline: none; transition: 0.3s;
+    background: #f7f9fc; text-align: center;
+  }
+  input:focus, select:focus { 
+    border-color: var(--primary); background: #fff; 
+    box-shadow: 0 0 0 3px rgba(95, 39, 205, 0.1);
+  }
+
+  /* Buttons */
+  .btn-main {
+    background: var(--primary); color: #fff; border: none; padding: 15px 40px;
+    font-size: 1.3em; border-radius: 50px; cursor: pointer; font-family: "Comic Neue", cursive;
+    transition: transform 0.2s, background 0.2s; 
+    width: 100%; max-width: 250px;
+    box-shadow: 0 4px 0 #341f97; /* 3D effect */
+  }
+  .btn-main:active { transform: translateY(4px); box-shadow: none; }
+
+  /* Game UI */
+  .stats-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f1f2f6; padding: 12px 15px; border-radius: 12px; margin-bottom: 20px;
+    font-family: "Space Mono", monospace; font-weight: bold; color: var(--primary); font-size: 0.9em;
+  }
+
+  .question-box {
+    text-align: center; margin-bottom: 20px;
+    background: #ecf0f1; padding: 15px; border-radius: 15px; border-bottom: 4px solid #bdc3c7;
+  }
+  
+  .target-time {
+    font-family: "Space Mono", monospace; font-size: 2em; font-weight: bold;
+    color: var(--text); display: block; line-height: 1.2;
+  }
+  .target-time.text { color: #e67e22; font-family: "Comic Neue", cursive; font-size: 2.2em; }
+
+  /* Clock Area */
+  .clock-wrapper {
+    width: 100%; display: flex; justify-content: center; margin-bottom: 20px;
+  }
+
+  /* Controls - The New Design */
+  .controls-area {
+    display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;
+  }
+  
+  .control-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #f7f9fc; padding: 8px; border-radius: 12px;
+  }
+  
+  .lbl {
+    width: 50px; font-weight: bold; font-size: 0.85em; text-transform: uppercase; 
+    color: #888; text-align: center; font-family: "Open Sans", sans-serif;
+  }
+
+  .c-btn {
+    flex: 1; max-width: 50px; height: 45px;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-weight: bold; font-size: 1.1em; color: #fff;
+    font-family: "Space Mono", monospace;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: manipulation; /* Improves touch response */
+  }
+
+  .c-btn:active { transform: scale(0.95); opacity: 0.9; }
+
+  /* Colors for specific buttons */
+  .bg-gray { background: #b2bec3; color: #2d3436; } /* standard +/- 1 */
+  .bg-dark { background: #636e72; color: #fff; }   /* fast +/- 5 */
+  
+  .h-btn { background: #74b9ff; }
+  .m-btn-1 { background: #a29bfe; }
+  .m-btn-5 { background: #6c5ce7; }
+  .s-btn-1 { background: #ff7675; }
+  .s-btn-5 { background: #d63031; }
+
+  /* Feedback */
+  .feedback-msg {
+    text-align: center; font-size: 1.2em; font-weight: bold; margin-bottom: 15px; min-height: 1.5em;
+  }
+  .correct { color: var(--secondary); }
+  .incorrect { color: var(--accent); }
+
+  /* Footer */
+  footer {
+    text-align: center; color: #a4b0be; font-size: 0.8em; margin-top: auto; padding-top: 20px;
+  }
+  
+  #infoMsg { color: var(--accent); font-weight: bold; text-align: center; margin-top: 15px; font-size: 0.9em; }
+
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>Time Challenge 8</h1>
+</header>
+
+<div class="container">
+  
+  <div class="screen active" id="intro-screen">
+    <div class="intro-content">
+      <h2>Clock Master</h2>
+      <p class="instruction">
+        Read the time (Digital or Text) and set the clock hands.<br>
+        Use the <b>&lt;&lt;</b> buttons to jump 5 minutes/seconds!<br>
+        You have <b>30 minutes</b>.
+      </p>
+
+      <div class="form-group">
+        <input type="text" id="playerName" placeholder="Your Name" autocomplete="off"/>
+        
+        <select id="division">
+          <option value="4A" selected>Grade 4A</option>
+        </select>
+        
+        <input type="number" id="rollNo" placeholder="Roll Number"/>
+      </div>
+
+      <button class="btn-main" onclick="startGame()">Start Game</button>
+      <div id="infoMsg"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="game-screen">
+    <div class="stats-bar">
+      <span id="timer">30:00</span>
+      <span id="score-display">Score: 0</span>
+      <span id="q-count">1/100</span>
+    </div>
+
+    <div class="question-box">
+      <div class="target-time digital" id="question-text">00:00:00</div>
+    </div>
+
+    <div class="clock-wrapper" id="clock-area">
+      </div>
+
+    <div class="feedback-msg" id="feedback"></div>
+
+    <div class="controls-area">
+      <div class="control-row">
+        <button class="c-btn h-btn" onclick="adjustTime('h', -1)">&lt;</button>
+        <span class="lbl">HR</span>
+        <button class="c-btn h-btn" onclick="adjustTime('h', 1)">&gt;</button>
+      </div>
+
+      <div class="control-row">
+        <button class="c-btn m-btn-5" onclick="adjustTime('m', -5)">&lt;&lt;</button>
+        <button class="c-btn m-btn-1" onclick="adjustTime('m', -1)">&lt;</button>
+        <span class="lbl">MIN</span>
+        <button class="c-btn m-btn-1" onclick="adjustTime('m', 1)">&gt;</button>
+        <button class="c-btn m-btn-5" onclick="adjustTime('m', 5)">&gt;&gt;</button>
+      </div>
+
+      <div class="control-row">
+        <button class="c-btn s-btn-5" onclick="adjustTime('s', -5)">&lt;&lt;</button>
+        <button class="c-btn s-btn-1" onclick="adjustTime('s', -1)">&lt;</button>
+        <span class="lbl">SEC</span>
+        <button class="c-btn s-btn-1" onclick="adjustTime('s', 1)">&gt;</button>
+        <button class="c-btn s-btn-5" onclick="adjustTime('s', 5)">&gt;&gt;</button>
+      </div>
+    </div>
+
+    <button class="btn-main" id="actionBtn" onclick="handleAction()">Check</button>
+  </div>
+
+  <div class="screen" id="result-screen">
+    <div class="intro-content">
+      <h2>Time's Up!</h2>
+      <p class="instruction" id="end-msg">Great effort!</p>
+      <div style="font-size: 3.5em; color: var(--primary); font-family: 'Space Mono'; margin: 20px 0; font-weight:bold;">
+        <span id="final-score">0</span>
+      </div>
+      <p class="instruction" style="font-size:0.9em">pts</p>
+      <p class="instruction">Thank you for playing!</p>
+    </div>
+  </div>
+  
+  <footer>
+    Grade 4 • Time 8 Challenge
+  </footer>
+
+</div>
+
+<script>
+// --- FIREBASE CONFIG ---
+const firebaseConfig = {
+  apiKey: "AIzaSyB-RDLOoTlaio0VgtFh7eencMr9ekdFEEk",
+  authDomain: "test-app-1-6ade5.firebaseapp.com",
+  databaseURL: "https://test-app-1-6ade5-default-rtdb.firebaseio.com",
+  projectId: "test-app-1-6ade5",
+  storageBucket: "test-app-1-6ade5.firebasestorage.app",
+  messagingSenderId: "938447574937",
+  appId: "1:938447574937:web:65c1c53a12c665988b2508",
+  measurementId: "G-FKNLFZH4G9"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+
+// --- GAME VARIABLES ---
+let gameState = {
+  active: false,
+  questions: [],
+  currentIdx: 0,
+  score: 0,
+  timeLeft: 30 * 60, // 30 minutes
+  timerId: null,
+  mode: "check", 
+  name: "",
+  division: "4A",
+  rollNo: "",
+  userKey: ""
+};
+
+let clockState = { h: 10, m: 10, s: 0 };
+
+// --- UTILS ---
+const pad = (n) => n < 10 ? '0'+n : n;
+const formatTimeDigital = (h, m, s) => `${pad(h)}:${pad(m)}:${pad(s)}`;
+const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const randomChoice = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// --- QUESTION GENERATOR ---
+function generateTimePhrase(h, m) {
+  let nextH = h === 12 ? 1 : h + 1;
+  let text = "";
+
+  if (m === 0) text = `${h} o'clock`;
+  else if (m === 15) text = `Quarter past ${h}`;
+  else if (m === 30) text = `Half past ${h}`;
+  else if (m === 45) text = `Quarter to ${nextH}`;
+  else if (m < 30) text = `${m} minutes past ${h}`;
+  else {
+    let diff = 60 - m;
+    text = `${diff} minutes to ${nextH}`;
+  }
+  return text;
+}
+
+function generateQuestions(count) {
+  let q = [];
+  for(let i=0; i<count; i++) {
+    const isTextQuestion = Math.random() > 0.4;
+    let h = randomInt(1, 12);
+    let m, s;
+
+    if (isTextQuestion) {
+      // Text questions: 5 min increments, 0 seconds
+      const increments = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+      m = randomChoice(increments);
+      s = 0; 
+      q.push({
+        type: 'text',
+        h: h, m: m, s: s,
+        display: generateTimePhrase(h, m)
+      });
+    } else {
+      // Digital questions: Full precision
+      m = randomInt(0, 59);
+      s = randomInt(0, 59);
+      q.push({
+        type: 'digital',
+        h: h, m: m, s: s,
+        display: formatTimeDigital(h, m, s)
+      });
+    }
+  }
+  return q;
+}
+
+// --- CORE LOGIC ---
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  const name = document.getElementById('playerName').value.trim();
+  const div = document.getElementById('division').value;
+  const roll = document.getElementById('rollNo').value.trim();
+  const info = document.getElementById('infoMsg');
+
+  if(!name || !roll) {
+    info.textContent = "Please enter Name and Roll Number.";
+    return;
+  }
+
+  gameState.name = name;
+  gameState.division = div;
+  gameState.rollNo = roll;
+  gameState.userKey = `${div}_${roll}`;
+  
+  gameState.questions = generateQuestions(100);
+  gameState.currentIdx = 0;
+  gameState.score = 0;
+  gameState.timeLeft = 30 * 60;
+  
+  database.ref(`results/${gameState.userKey}`).set({
+    name: name,
+    division: div,
+    rollNo: roll,
+    score: 0,
+    quiz: "time8", 
+    questionsCompleted: 0,
+    timeStarted: new Date().toISOString(),
+    totalQuestions: 100
+  });
+
+  showScreen('game-screen');
+  startTimer();
+  loadQuestion();
+}
+
+function startTimer() {
+  const timerDisplay = document.getElementById('timer');
+  gameState.timerId = setInterval(() => {
+    gameState.timeLeft--;
+    if(gameState.timeLeft <= 0) {
+      endGame();
+      return;
+    }
+    const mm = Math.floor(gameState.timeLeft / 60);
+    const ss = gameState.timeLeft % 60;
+    timerDisplay.textContent = `${pad(mm)}:${pad(ss)}`;
+  }, 1000);
+}
+
+function loadQuestion() {
+  const q = gameState.questions[gameState.currentIdx];
+  
+  // Always start at 12:00:00
+  clockState = { h: 12, m: 0, s: 0 };
+  
+  const qtEl = document.getElementById('question-text');
+  qtEl.textContent = q.display;
+  
+  if(q.type === 'text') {
+    qtEl.className = "target-time text";
+  } else {
+    qtEl.className = "target-time digital";
+  }
+
+  document.getElementById('q-count').textContent = `${gameState.currentIdx + 1}/100`;
+  document.getElementById('feedback').textContent = "";
+  document.getElementById('actionBtn').textContent = "Check";
+  document.getElementById('actionBtn').style.background = "var(--primary)";
+  
+  gameState.mode = "check";
+  drawClock();
+}
+
+function adjustTime(unit, amount) {
+  if(gameState.mode !== 'check') return; 
+
+  if(unit === 'h') {
+    clockState.h += amount;
+    if(clockState.h > 12) clockState.h = 1;
+    if(clockState.h < 1) clockState.h = 12;
+  } else if (unit === 'm') {
+    clockState.m += amount;
+    // Handle wrap around for any amount
+    while(clockState.m > 59) clockState.m -= 60;
+    while(clockState.m < 0) clockState.m += 60;
+  } else if (unit === 's') {
+    clockState.s += amount;
+    while(clockState.s > 59) clockState.s -= 60;
+    while(clockState.s < 0) clockState.s += 60;
+  }
+  drawClock();
+}
+
+function handleAction() {
+  if(gameState.mode === 'check') checkAnswer();
+  else nextQuestion();
+}
+
+function checkAnswer() {
+  const q = gameState.questions[gameState.currentIdx];
+  const isCorrect = (clockState.h === q.h && clockState.m === q.m && clockState.s === q.s);
+  const fb = document.getElementById('feedback');
+  const btn = document.getElementById('actionBtn');
+
+  if(isCorrect) {
+    gameState.score += 10;
+    fb.textContent = "Correct!";
+    fb.className = "feedback-msg correct";
+    btn.style.background = "var(--secondary)";
+  } else {
+    let correctStr = formatTimeDigital(q.h, q.m, q.s);
+    fb.textContent = `Wrong. It was ${correctStr}`;
+    fb.className = "feedback-msg incorrect";
+    btn.style.background = "var(--accent)";
+  }
+
+  document.getElementById('score-display').textContent = `Score: ${gameState.score}`;
+  
+  database.ref(`results/${gameState.userKey}`).update({
+    score: gameState.score,
+    questionsCompleted: gameState.currentIdx + 1,
+    lastAnswered: new Date().toISOString()
+  });
+
+  gameState.mode = "next";
+  btn.textContent = "Next";
+}
+
+function nextQuestion() {
+  gameState.currentIdx++;
+  if(gameState.currentIdx >= gameState.questions.length) {
+    endGame();
+  } else {
+    loadQuestion();
+  }
+}
+
+function endGame() {
+  clearInterval(gameState.timerId);
+  showScreen('result-screen');
+  document.getElementById('end-msg').textContent = `Awesome, ${gameState.name}!`;
+  document.getElementById('final-score').textContent = gameState.score;
+
+  database.ref(`results/${gameState.userKey}`).update({
+    finalScore: gameState.score,
+    timeEnded: new Date().toISOString(),
+    completedAll: gameState.currentIdx >= gameState.questions.length
+  });
+}
+
+// --- CLOCK RENDERER ---
+function drawClock() {
+  const size = 280;
+  const center = size / 2;
+  const radius = size / 2 - 5;
+  
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", size);
+  svg.setAttribute("height", size);
+
+  // Face
+  const face = document.createElementNS(ns, "circle");
+  face.setAttribute("cx", center);
+  face.setAttribute("cy", center);
+  face.setAttribute("r", radius);
+  face.setAttribute("fill", "#fff");
+  face.setAttribute("stroke", "#333");
+  face.setAttribute("stroke-width", "4");
+  svg.appendChild(face);
+
+  // Ticks
+  for(let i = 0; i < 60; i++) {
+    const angle = (i * 6) - 90;
+    const rad = angle * Math.PI / 180;
+    const isHour = i % 5 === 0;
+    
+    const tickLen = isHour ? 12 : 6;
+    const tickWidth = isHour ? 3 : 1;
+    const tickColor = isHour ? "#333" : "#aaa";
+
+    const x1 = center + (radius - tickLen) * Math.cos(rad);
+    const y1 = center + (radius - tickLen) * Math.sin(rad);
+    const x2 = center + (radius - 2) * Math.cos(rad);
+    const y2 = center + (radius - 2) * Math.sin(rad);
+
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+    line.setAttribute("stroke", tickColor);
+    line.setAttribute("stroke-width", tickWidth);
+    svg.appendChild(line);
+
+    if(isHour) {
+      let num = i / 5;
+      if(num === 0) num = 12;
+      const numDist = radius - 28;
+      const nx = center + numDist * Math.cos(rad);
+      const ny = center + numDist * Math.sin(rad) + 5; 
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", nx); text.setAttribute("y", ny);
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("font-family", "Space Mono");
+      text.setAttribute("font-weight", "bold");
+      text.setAttribute("font-size", "18");
+      text.setAttribute("fill", "#2d3436");
+      text.textContent = num;
+      svg.appendChild(text);
+    }
+  }
+
+  // Hands
+  const hAngle = ((clockState.h % 12) * 30) + (clockState.m * 0.5);
+  drawHand(svg, hAngle, 65, 7, "#2d3436"); // Hour
+
+  const mAngle = (clockState.m * 6) + (clockState.s * 0.1);
+  drawHand(svg, mAngle, 95, 4, "#5f27cd"); // Minute (Purple)
+
+  const sAngle = clockState.s * 6;
+  drawHand(svg, sAngle, 105, 2, "#ff6b6b"); // Second (Red)
+  
+  // Center Pin
+  const pin = document.createElementNS(ns, "circle");
+  pin.setAttribute("cx", center);
+  pin.setAttribute("cy", center);
+  pin.setAttribute("r", "5");
+  pin.setAttribute("fill", "#ff6b6b");
+  svg.appendChild(pin);
+
+  document.getElementById('clock-area').innerHTML = "";
+  document.getElementById('clock-area').appendChild(svg);
+}
+
+function drawHand(svg, angle, length, width, color) {
+  const size = 280;
+  const center = size / 2;
+  const rad = (angle - 90) * Math.PI / 180;
+  const x2 = center + length * Math.cos(rad);
+  const y2 = center + length * Math.sin(rad);
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", center); line.setAttribute("y1", center);
+  line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+  line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", width);
+  line.setAttribute("stroke-linecap", "round");
+  svg.appendChild(line);
+}
+</script>
+</body>
+</html>
